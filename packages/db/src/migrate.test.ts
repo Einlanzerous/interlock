@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
-import { migrate, MIGRATIONS_DIR } from './migrate'
+import { appliedMigrations, migrate, MIGRATIONS_DIR } from './migrate'
 
 /**
  * Integration tests for ITLK-3's acceptance criteria. They need a real
@@ -44,8 +44,11 @@ describe.skipIf(!adminUrl)('migrate', () => {
       .filter((f) => f.endsWith('.sql'))
       .sort()
 
+    await expect(appliedMigrations(pool)).rejects.toThrow(/schema_migrations/)
+
     const first = await migrate(pool)
     expect(first).toEqual(onDisk)
+    expect(await appliedMigrations(pool)).toEqual(onDisk)
 
     const second = await migrate(pool)
     expect(second).toEqual([])

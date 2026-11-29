@@ -1,4 +1,4 @@
-export { migrate, MIGRATIONS_DIR } from './migrate'
+export { appliedMigrations, migrate, MIGRATIONS_DIR } from './migrate'
 export { linkCommittee, type LinkCommitteeResult } from './committees'
 export {
   confirmMatch,

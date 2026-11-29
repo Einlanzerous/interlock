@@ -10,7 +10,7 @@
  * row in that ledger, indistinguishable from a real deploy.
  *
  * Lives in `shared` because BOTH images report it: the Nuxt server from
- * `/api/health` and the worker from its own listener. One definition means the
+ * `/healthz` and `/api/health`, the worker from its own listener. One definition means the
  * two cannot drift into disagreeing about what interlock 1.3.0 means.
  *
  * ── Why the blank check is not paranoia ────────────────────────────────────

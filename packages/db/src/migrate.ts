@@ -11,6 +11,16 @@ export const MIGRATIONS_DIR = fileURLToPath(new URL('../migrations', import.meta
 const ADVISORY_LOCK_KEY = 4_540_301 // "itlk-3"
 
 /**
+ * The ids recorded in schema_migrations, in the order `migrate` applies them. Read-only, for a
+ * process that depends on the schema without owning it. Throws when the table cannot be read,
+ * including before the first migration has created it.
+ */
+export async function appliedMigrations(db: Pick<Pool, 'query'>): Promise<string[]> {
+  const { rows } = await db.query<{ name: string }>('select name from schema_migrations')
+  return rows.map((r) => r.name).sort()
+}
+
+/**
  * Apply pending .sql migrations in filename order. Each file runs exactly once,
  * inside its own transaction, tracked in schema_migrations — so a re-run is a
  * no-op and a failed migration rolls back cleanly without recording itself.

@@ -8,13 +8,10 @@ import { Pool } from 'pg'
  *
  * ── Also the build-identity contract (ITLK-32) ─────────────────────────────
  *
- * Switchyard's delivery reconciler polls this endpoint and reads `version` +
- * `sha` to record what is actually running — the observed half of the estate's
- * delivery ledger (SWY-192). Interlock registers with `health_path=/api/health`
- * rather than the estate-default `/healthz`, deliberately: `/healthz` is a PAGE
- * route here, so it falls through to the SPA and answers a 302 to `/login`,
- * which the reconciler classifies as `unreachable`. Registering against that
- * path would paint a healthy service red.
+ * `version` + `sha` record what is actually running — the observed half of the
+ * estate's delivery ledger (SWY-192). The estate-default `/healthz` carries the
+ * same identity in the PRINCIPLES §4 shape (server/routes/healthz.get.ts); this
+ * route keeps its own shape for the compose healthcheck that reads `ok`.
  *
  * This route is in `PUBLIC_API` (server/middleware/auth.ts) and must stay
  * there — the reconciler carries no credentials.
