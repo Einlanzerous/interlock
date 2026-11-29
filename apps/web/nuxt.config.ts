@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
@@ -26,6 +26,21 @@ function releaseVersion(): string {
   return 'dev'
 }
 
+/**
+ * The newest migration this build ships. The web image carries no .sql files and never
+ * migrates (the worker does), so this is how `/healthz` knows when the schema it reads has
+ * caught up with the release. Throws rather than building an image that cannot tell.
+ */
+function latestShippedMigration(): string {
+  const dir = new URL('../../packages/db/migrations/', import.meta.url)
+  const latest = readdirSync(fileURLToPath(dir))
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .at(-1)
+  if (!latest) throw new Error('no migrations found in packages/db/migrations')
+  return latest
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -34,6 +49,7 @@ export default defineNuxtConfig({
   build: { transpile: ['@interlock/shared', '@interlock/db'] },
   runtimeConfig: {
     databaseUrl: process.env.DATABASE_URL ?? '',
+    latestShippedMigration: latestShippedMigration(),
     // Exposed to the client so the masthead can show it.
     public: {
       version: releaseVersion(),

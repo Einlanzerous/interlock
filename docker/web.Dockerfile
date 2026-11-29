@@ -14,8 +14,8 @@ COPY --from=build /app/apps/web/.output ./.output
 ENV PORT=3000
 ENV NITRO_PORT=3000
 
-# Build identity (ITLK-32). Reported by /api/health, which Switchyard's delivery
-# reconciler polls to record what is actually running (the SWY-192 contract,
+# Build identity (ITLK-32). Reported by /healthz and /api/health, so Switchyard's
+# delivery reconciler can record what is actually running (the SWY-192 contract,
 # rolled out by SERV-128).
 #
 # Both default to EMPTY, and the fallback lives in `resolveBuildIdentity` rather

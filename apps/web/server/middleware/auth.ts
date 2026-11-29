@@ -7,6 +7,9 @@ import { isAuthenticated } from '../utils/auth'
  * Only the API is 401'd. Page/document and asset requests (`/`, `/_nuxt/**`, `/favicon.svg`)
  * pass through untouched and are redirected to `/login` client-side by `auth.global.ts` —
  * the server must still be able to render the login page itself.
+ *
+ * `GET /healthz` is public too: it is a server route outside `/api/**`, so it answers before
+ * any page is rendered and the client-side redirect never sees it.
  */
 
 // Endpoints reachable without a session:

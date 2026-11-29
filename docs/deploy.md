@@ -20,8 +20,33 @@ Two layers, one of which is real:
 - **`server/middleware/auth.ts`** 401s every `/api/**` request without a valid session — the
   actual boundary, applied in one place so a new endpoint is protected by default. The
   allowlist is exactly `/api/health` (for probes) and `/api/auth/*` (to be able to log in).
+  Outside `/api`, `GET /healthz` is public as well (see [Health endpoints](#health-endpoints)).
 - **`middleware/auth.global.ts`** is the UX half: it redirects an unauthenticated browser to
   `/login` instead of rendering a screen whose data calls would only 401.
+
+## Health endpoints
+
+Both answer without a session.
+
+- **`GET /healthz`** — the estate contract (`~/construct-server/PRINCIPLES.md` §4). 200 when
+  Postgres answers, 503 when it does not, with the same body either way:
+
+  ```json
+  {
+    "status": "ok",
+    "version": "1.5.0",
+    "sha": "08679beff57e82e4749793b73bd7337bfeb796e8",
+    "started_at": "2026-11-28T19:00:00.000Z",
+    "migrations": { "applied": 7, "latest": "0007_media_correspondence.sql" }
+  }
+  ```
+
+  `status` is `ok` or `degraded`. Outside a release build `version` is `dev`; `sha` is
+  `null` when the build supplied no full commit. The worker migrates, not the web server, so
+  the web server reads `schema_migrations` at boot, repeats every 5 s until the newest
+  migration its build ships is there, then holds that answer until it restarts.
+  `migrations` is `null` while nothing has been read.
+- **`GET /api/health`** — `{ ok, db, … }`, read by the compose healthcheck.
 
 ## Fresh-VPS runbook
 
