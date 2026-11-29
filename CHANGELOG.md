@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/Einlanzerous/interlock/compare/v1.4.3...v1.5.0) (2026-11-29)
+
+
+### Features
+
+* **web:** serve a public GET /healthz (SATL-120) ([#36](https://github.com/Einlanzerous/interlock/issues/36)) ([71be8e9](https://github.com/Einlanzerous/interlock/commit/71be8e9abd0fc9da1fc4eae7a3a664eee4841bde))
+
 ## [1.4.3](https://github.com/Einlanzerous/interlock/compare/v1.4.2...v1.4.3) (2026-11-23)
 
 
